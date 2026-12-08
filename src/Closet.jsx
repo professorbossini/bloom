@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { expiryStatus, expirySummary, formatExpiry } from './expiry.js'
 import { CATEGORIES, createProduct, readProducts, writeProducts } from './products.js'
 
 export default function Closet({ children }) {
@@ -11,6 +12,19 @@ export default function Closet({ children }) {
   const [error, setError] = useState(initial.error)
   const [message, setMessage] = useState('')
   const addButton = useRef(null)
+  const [today, setToday] = useState(() => new Date())
+  useEffect(() => {
+    const refresh = () => setToday(new Date())
+    const timer = window.setInterval(refresh, 60000)
+    window.addEventListener('focus', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('focus', refresh)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [])
+  const summary = expirySummary(products, today)
 
   function closeForm() {
     setFormOpen(false)
@@ -55,6 +69,10 @@ export default function Closet({ children }) {
       <h2 id="closet-title">Meu armário de beleza</h2>
       <span className="count">{products.length} {products.length === 1 ? 'produto' : 'produtos'}</span>
     </div>
+    {!initial.error && <div className="expiry-summary" aria-label="Resumo das validades" role="status">
+      <span className="expiry-badge soon"><strong>{summary.soon}</strong> {summary.soon === 1 ? 'produto vence em breve' : 'produtos vencem em breve'}</span>
+      <span className="expiry-badge expired"><strong>{summary.expired}</strong> {summary.expired === 1 ? 'produto vencido' : 'produtos vencidos'}</span>
+    </div>}
     <button className="primary-button add-product" ref={addButton} type="button" disabled={!!initial.error}
       aria-expanded={isFormOpen} aria-controls="product-form" onClick={() => { setFormOpen(true); setMessage('') }}>
       <span aria-hidden="true">＋ </span>Adicionar produto
@@ -72,18 +90,25 @@ export default function Closet({ children }) {
         <option value="" disabled>Selecione uma categoria</option>
         {CATEGORIES.map(category => <option key={category}>{category}</option>)}
       </select>
+      <label htmlFor="product-expiry">Validade <span className="optional-label">(opcional)</span></label>
+      <input id="product-expiry" type="month" name="expiry" min="1000-01" max="9999-12" placeholder="AAAA-MM" aria-describedby="expiry-help" />
+      <p id="expiry-help" className="field-help">Mês e ano. Consideramos o último dia do mês como vencimento.</p>
       <div className="form-actions">
         <button className="primary-button" type="submit">Salvar produto</button>
         <button className="secondary-button" type="button" onClick={closeForm}>Cancelar</button>
       </div>
     </form>}
     {products.length ? <ul className="product-grid">
-      {products.map(product => <li key={product.id} className="product-card">
+      {products.map(product => {
+        const status = expiryStatus(product.expiry, today)
+        return <li key={product.id} className="product-card">
         <span className="product-category">{product.category}</span>
         <h3>{product.name}</h3>
         <p className="product-brand">{product.brand}</p>
+        {formatExpiry(product.expiry) && <p className="product-expiry">{formatExpiry(product.expiry)}</p>}
+        {status && <span className={`expiry-badge product-expiry-badge ${status}`}>{status === 'expired' ? 'Vencido' : 'Vence em breve'}</span>}
         <button type="button" className="delete-button" aria-label={`Excluir ${product.name}`} onClick={() => removeProduct(product)} disabled={!!initial.error}>Excluir</button>
-      </li>)}
+      </li>})}
     </ul> : !initial.error && children}
     <p className="storage-note">Seus produtos ficam salvos neste navegador, neste aparelho.</p>
   </section>

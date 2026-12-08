@@ -32,3 +32,11 @@ A primeira tentativa de envio foi impedida por falta de permissão de escrita. E
 Solicitado e autorizado envio direto à main: formulário com nome, marca e cinco categorias; cartões do mais recente ao mais antigo; contador; exclusão com confirmação; persistência local após reabrir. Implementado em Closet.jsx e products.js com localStorage (bloom.products.v1). Campos obrigatórios com remoção de espaços nas extremidades. A interface só confirma alterações após salvá-las; erros de leitura preservam os dados existentes.
 
 Validação: build de produção e quatro testes Node para persistência/ordem/exclusão, campos e categorias, dados corrompidos e falha de gravação. Teste visual e confirmação no aparelho real seguem pendentes devido à indisponibilidade do navegador de testes neste ambiente.
+
+## Controle de validade — 08/12/2026
+
+Implementado campo opcional mês/ano, texto por extenso em português, avisos amarelo (Vence em breve) e vermelho (Vencido), e resumo dos dois grupos no alto do armário. Regra: vence no último dia do mês; de 0 a 30 dias restantes recebe aviso próximo, e só a partir do dia seguinte fica vencido. Comparação por dias do calendário local, sem diferenças de fuso/horário de verão. Atualização ao retornar ao app e a cada minuto.
+
+Compatibilidade: mesma chave bloom.products.v1; produtos antigos permanecem sem campo expiry e sem alertas. Validade nova persiste como AAAA-MM. Data inválida no formulário não é salva.
+
+Validação: nove testes Node aprovados, incluindo limites de 30/31 dias, fim do mês, fevereiro bissexto, virada do ano, resumo e preservação dos cadastros antigos. Build PWA de produção aprovado. Teste visual no aparelho segue pendente. Autorizado envio direto à main.

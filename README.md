@@ -42,5 +42,11 @@ O primeiro acesso precisa de internet até que os arquivos sejam armazenados. De
 ## Testar a persistência
 
 ```sh
-node --test tests/products.test.js
+node --test tests/*.test.js
 ```
+
+## Validade dos produtos
+
+A validade é opcional, com mês e ano. O cartão exibe, por exemplo, “Vence em março de 2027”. O produto é considerado válido até o último dia do mês informado. O aviso amarelo “Vence em breve” aparece quando faltam de 0 a 30 dias; a partir do dia seguinte ao vencimento, aparece “Vencido” em vermelho. O resumo do armário conta os dois grupos. O cálculo usa a data local do aparelho e é atualizado ao voltar ao app e a cada minuto enquanto aberto.
+
+Cadastros anteriores continuam preservados e sem validade. Não há migração destrutiva nem mudança na chave de armazenamento.

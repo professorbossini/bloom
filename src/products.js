@@ -1,3 +1,5 @@
+import { isValidExpiry } from './expiry.js'
+
 export const CATEGORIES = ['Skincare', 'Maquiagem', 'Cabelo', 'Corpo', 'Perfume']
 export const STORAGE_KEY = 'bloom.products.v1'
 
@@ -15,10 +17,14 @@ export function readProducts(storage) {
   return products
 }
 
-export function createProduct({ name, brand, category }) {
+export function createProduct({ name, brand, category, expiry = '' }) {
   const product = { id: crypto.randomUUID(), name: name.trim(), brand: brand.trim(), category }
   if (!product.name || !product.brand || !CATEGORIES.includes(category)) {
     throw new Error('Preencha o nome, a marca e a categoria.')
+  }
+  if (expiry) {
+    if (!isValidExpiry(expiry)) throw new Error('Informe uma validade com mês e ano válidos.')
+    product.expiry = expiry
   }
   return product
 }
