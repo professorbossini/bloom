@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Closet from './Closet.jsx'
 
 export default function App() {
   const [installPrompt, setInstallPrompt] = useState(null)
@@ -46,11 +47,7 @@ export default function App() {
           <p className="tagline" lang="en">Be beautiful. Be confident. Be free.</p>
           <p className="intro">Um cantinho para a sua beleza.<br />Do seu jeito, no seu tempo.</p>
         </section>
-        <section className="closet" aria-labelledby="closet-title">
-          <div className="section-heading">
-            <h2 id="closet-title">Meu armário de beleza</h2>
-            <span className="count">0 produtos</span>
-          </div>
+        <Closet>
           <div className="empty-state">
             <div className="illustration" aria-hidden="true">
               <span className="sparkle sparkle-one">✧</span>
@@ -70,7 +67,7 @@ export default function App() {
             <p>Um espaço especial para os seus favoritos.<br />Toda rotina de cuidado tem um começo.</p>
             <span className="little-flower" aria-hidden="true">✿</span>
           </div>
-        </section>
+        </Closet>
         {!installed && <aside className="install-card" aria-label="Instalação do aplicativo">
           <div><h2>Seu Bloom, sempre por perto</h2><p>Tenha este cantinho na sua tela inicial.</p></div>
           {installPrompt ? <button onClick={install}>Instalar Bloom <span aria-hidden="true">↗</span></button> : <details><summary>Como instalar</summary><p>No iPhone ou iPad, abra no Safari, toque em Compartilhar e em “Adicionar à Tela de Início”. No Android ou computador, procure “Instalar aplicativo” ou “Adicionar à tela inicial” no menu do navegador.</p></details>}

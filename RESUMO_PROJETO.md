@@ -21,8 +21,14 @@ npm install e npm run build concluídos com sucesso; manifesto, service worker e
 
 ## Pendências
 
-Ativar Settings → Pages → Source: GitHub Actions e executar o workflow após a ativação. Conferir instalação e recarga sem internet no aparelho real após o primeiro carregamento completo. Cadastro, edição e exclusão de produtos ficam fora desta primeira versão.
+Ativar Settings → Pages → Source: GitHub Actions e executar o workflow após a ativação. Conferir instalação e recarga sem internet no aparelho real após o primeiro carregamento completo. Edição de produtos e sincronização entre aparelhos continuam fora do escopo.
 
 ## Acesso ao repositório
 
 A primeira tentativa de envio foi impedida por falta de permissão de escrita. Em 08/12/2026, o usuário instalou o conector com acesso de escrita e autorizou novamente o envio direto à main, incluindo o workflow. A criação de objetos no repositório foi validada com sucesso.
+
+## Cadastro de produtos — 08/12/2026
+
+Solicitado e autorizado envio direto à main: formulário com nome, marca e cinco categorias; cartões do mais recente ao mais antigo; contador; exclusão com confirmação; persistência local após reabrir. Implementado em Closet.jsx e products.js com localStorage (bloom.products.v1). Campos obrigatórios com remoção de espaços nas extremidades. A interface só confirma alterações após salvá-las; erros de leitura preservam os dados existentes.
+
+Validação: build de produção e quatro testes Node para persistência/ordem/exclusão, campos e categorias, dados corrompidos e falha de gravação. Teste visual e confirmação no aparelho real seguem pendentes devido à indisponibilidade do navegador de testes neste ambiente.

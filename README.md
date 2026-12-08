@@ -2,7 +2,7 @@
 
 Meu armário de beleza: o primeiro app que eu criei.
 
-Aplicativo React + Vite em português do Brasil, com visual rosa e layout responsivo. A primeira versão apresenta o armário vazio; cadastro de produtos não faz parte desta etapa.
+Aplicativo React + Vite em português do Brasil, com visual rosa e layout responsivo. Cadastre produtos com nome, marca e categoria (Skincare, Maquiagem, Cabelo, Corpo ou Perfume). O armário mostra cartões do mais recente ao mais antigo, contador e exclusão com confirmação. Os dados ficam no localStorage deste navegador e aparelho, inclusive após fechar e reabrir o aplicativo. Limpar os dados do navegador remove os cadastros; não há sincronização entre aparelhos.
 
 ## Executar localmente
 
@@ -38,3 +38,9 @@ Cada novo push na `main` publica uma atualização. O workflow utiliza o token a
 No Android e em navegadores compatíveis no computador, use **Instalar Bloom** quando o botão aparecer, ou a opção de instalação do navegador. No iPhone/iPad, abra no Safari e use **Compartilhar → Adicionar à Tela de Início**.
 
 O primeiro acesso precisa de internet até que os arquivos sejam armazenados. Depois disso, a tela funciona offline. Se os dados do navegador forem apagados, será necessário um novo acesso online. Fontes, ícones e arquivos do aplicativo não dependem de serviços externos em tempo de execução.
+
+## Testar a persistência
+
+```sh
+node --test tests/products.test.js
+```
