@@ -1,3 +1,6 @@
+import ProductIcon from './ProductIcon.jsx'
+import ProductNameInput from './ProductNameInput.jsx'
+import { productIcon } from './catalog.js'
 import { useEffect, useRef, useState } from 'react'
 import { expiryStatus, expirySummary, formatExpiry } from './expiry.js'
 import { CATEGORIES, createProduct, readProducts, writeProducts } from './products.js'
@@ -12,6 +15,7 @@ export default function Closet({ children }) {
   const [error, setError] = useState(initial.error)
   const [message, setMessage] = useState('')
   const addButton = useRef(null)
+  const [category, setCategory] = useState('')
   const [today, setToday] = useState(() => new Date())
   useEffect(() => {
     const refresh = () => setToday(new Date())
@@ -28,6 +32,7 @@ export default function Closet({ children }) {
 
   function closeForm() {
     setFormOpen(false)
+    setCategory('')
     addButton.current?.focus()
   }
 
@@ -82,11 +87,11 @@ export default function Closet({ children }) {
     {isFormOpen && <form id="product-form" className="product-form" onSubmit={addProduct} aria-labelledby="form-title">
       <h3 id="form-title">Um novo favorito</h3>
       <label htmlFor="product-name">Nome do produto</label>
-      <input id="product-name" name="name" required maxLength={120} autoFocus placeholder="Ex.: Hidratante facial" />
+      <ProductNameInput onSelect={item => setCategory(item.category)} />
       <label htmlFor="product-brand">Marca</label>
       <input id="product-brand" name="brand" required maxLength={80} placeholder="Ex.: A marca do seu favorito" />
       <label htmlFor="product-category">Categoria</label>
-      <select id="product-category" name="category" required defaultValue="">
+      <select id="product-category" name="category" required value={category} onChange={event => setCategory(event.target.value)}>
         <option value="" disabled>Selecione uma categoria</option>
         {CATEGORIES.map(category => <option key={category}>{category}</option>)}
       </select>
@@ -102,6 +107,7 @@ export default function Closet({ children }) {
       {products.map(product => {
         const status = expiryStatus(product.expiry, today)
         return <li key={product.id} className="product-card">
+        <ProductIcon type={productIcon(product.name)} />
         <span className="product-category">{product.category}</span>
         <h3>{product.name}</h3>
         <p className="product-brand">{product.brand}</p>

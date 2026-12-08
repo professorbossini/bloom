@@ -40,3 +40,13 @@ Implementado campo opcional mês/ano, texto por extenso em português, avisos am
 Compatibilidade: mesma chave bloom.products.v1; produtos antigos permanecem sem campo expiry e sem alertas. Validade nova persiste como AAAA-MM. Data inválida no formulário não é salva.
 
 Validação: nove testes Node aprovados, incluindo limites de 30/31 dias, fim do mês, fevereiro bissexto, virada do ano, resumo e preservação dos cadastros antigos. Build PWA de produção aprovado. Teste visual no aparelho segue pendente. Autorizado envio direto à main.
+
+## Sugestões e ilustrações — 08/12/2026
+
+Autorizado envio à main. Catálogo local com exatamente 100 tipos sem marcas, distribuídos nas cinco categorias; seleção editorial, não ranking de vendas. Busca parcial sem acentos/maiúsculas e aliases como rímel/xampu. Combobox com listbox, navegação por setas, Enter, Escape, clique e toque; seleção preenche categoria e mantém edição manual. Nomes livres continuam permitidos.
+
+Dezenove figuras SVG originais (incluindo genérica) em ProductIcon.jsx. Cartões antigos resolvem o ícone pelo nome, priorizando tipos específicos, sem migrar ou alterar dados. Catálogo/figuras integram o bundle em precache, sem dependências externas em execução.
+
+Validação: 13 testes Node aprovados (catálogo com 100 entradas únicas, categorias, busca/aliases, ícones antigos, nomes livres, validade e persistência); build de produção PWA aprovado.
+
+Verificação adicional da interface em DOM simulado (jsdom): seleção por teclado, categoria automática e editável, nome livre, ícones nos cartões e persistência aprovados. Validação visual em navegador real continua pendente.

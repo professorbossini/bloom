@@ -50,3 +50,9 @@ node --test tests/*.test.js
 A validade é opcional, com mês e ano. O cartão exibe, por exemplo, “Vence em março de 2027”. O produto é considerado válido até o último dia do mês informado. O aviso amarelo “Vence em breve” aparece quando faltam de 0 a 30 dias; a partir do dia seguinte ao vencimento, aparece “Vencido” em vermelho. O resumo do armário conta os dois grupos. O cálculo usa a data local do aparelho e é atualizado ao voltar ao app e a cada minuto enquanto aberto.
 
 Cadastros anteriores continuam preservados e sem validade. Não há migração destrutiva nem mudança na chave de armazenamento.
+
+## Sugestões e figuras
+
+O nome do produto oferece sugestões de uma seleção editorial de 100 tipos comuns de beleza no Brasil, sem marcas (não é um ranking estatístico). A busca aceita partes do nome e ignora acentos e maiúsculas. É possível escolher com toque, clique ou setas e Enter; Escape fecha a lista. Escolher uma sugestão preenche a categoria, que continua editável. Nomes livres também são aceitos.
+
+As figuras SVG foram desenhadas no próprio código e acompanham o aplicativo, sem imagens externas. Produtos antigos recebem a figura pelo nome, sem regravação dos cadastros. Nomes reconhecidos com complementos usam o tipo mais específico; nomes desconhecidos usam a figura genérica. Catálogo e figuras integram o pacote salvo pelo PWA para uso offline.
