@@ -56,3 +56,11 @@ Cadastros anteriores continuam preservados e sem validade. Não há migração d
 O nome do produto oferece sugestões de uma seleção editorial de 100 tipos comuns de beleza no Brasil, sem marcas (não é um ranking estatístico). A busca aceita partes do nome e ignora acentos e maiúsculas. É possível escolher com toque, clique ou setas e Enter; Escape fecha a lista. Escolher uma sugestão preenche a categoria, que continua editável. Nomes livres também são aceitos.
 
 As figuras SVG foram desenhadas no próprio código e acompanham o aplicativo, sem imagens externas. Produtos antigos recebem a figura pelo nome, sem regravação dos cadastros. Nomes reconhecidos com complementos usam o tipo mais específico; nomes desconhecidos usam a figura genérica. Catálogo e figuras integram o pacote salvo pelo PWA para uso offline.
+
+## Fotos dos produtos
+
+Use **Tirar foto** no cadastro: no celular, o seletor solicita a câmera traseira; no computador, permite escolher uma imagem. A opção exata de câmera/galeria depende do navegador e do aparelho. Uma prévia permite trocar ou remover a foto antes de salvar. Nos cartões, **Adicionar foto** ou **Alterar foto** abre a edição; **Cancelar** mantém a foto anterior. Sem foto, o produto mantém sua ilustração.
+
+As fotos são reduzidas localmente para JPEG, até 960 pixels no maior lado e 180 KiB de imagem (a representação em texto adiciona cerca de 33%). O aplicativo remove metadados ao redesenhar a imagem. Arquivos originais de até 25 MiB são aceitos; formatos que o navegador não decodifica exibem uma mensagem para escolher JPEG ou PNG.
+
+As fotos ficam em IndexedDB, separadas dos cadastros em localStorage, sem upload para servidor ou sincronização entre aparelhos. Funcionam offline depois que o PWA estiver disponível offline. Limpar os dados do site remove também as fotos.

@@ -50,3 +50,11 @@ Dezenove figuras SVG originais (incluindo genérica) em ProductIcon.jsx. Cartõe
 Validação: 13 testes Node aprovados (catálogo com 100 entradas únicas, categorias, busca/aliases, ícones antigos, nomes livres, validade e persistência); build de produção PWA aprovado.
 
 Verificação adicional da interface em DOM simulado (jsdom): seleção por teclado, categoria automática e editável, nome livre, ícones nos cartões e persistência aprovados. Validação visual em navegador real continua pendente.
+
+## Fotos dos produtos — 08/12/2026
+
+Autorizado envio direto à main. PhotoPicker usa seletor local image/* com capture=environment: solicita câmera no celular e arquivo no desktop, conforme suporte do navegador. Prévia, troca e remoção antes de salvar. Edição de fotos de produtos antigos em diálogo acessível, com Salvar/Cancelar; sem foto, volta o SVG.
+
+Compressão local em canvas para JPEG até 960 px e 180 KiB (base64 adiciona cerca de 33%), com redução adicional se necessário. Sem envio de dados; fotos em IndexedDB bloom-photos/photos, chave igual ao ID do produto. Cadastros anteriores e suas validades mantidos na mesma chave localStorage. Erros de armazenamento/decodificação são informados; durante processamento/gravação, salvar fica indisponível. Exclusão do produto também remove sua foto.
+
+Validação: 17 testes Node aprovados, incluindo IndexedDB entre conexões, troca/remoção, dimensionamento, limite de tamanho e descarte de URL temporária. Teste de interface em DOM simulado aprovado para prévia, remoção/cancelamento, remoção/salvamento, volta da figura, configuração de captura e cadastro sem foto. Build PWA aprovado. Captura física de câmera e validação visual no celular permanecem pendentes.

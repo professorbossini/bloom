@@ -1,3 +1,5 @@
+import PhotoPicker from './PhotoPicker.jsx'
+import { readPhotos, savePhoto } from './photos.js'
 import ProductIcon from './ProductIcon.jsx'
 import ProductNameInput from './ProductNameInput.jsx'
 import { productIcon } from './catalog.js'
@@ -16,6 +18,22 @@ export default function Closet({ children }) {
   const [message, setMessage] = useState('')
   const addButton = useRef(null)
   const [category, setCategory] = useState('')
+  const [photos, setPhotos] = useState({})
+  const [photoReady, setPhotoReady] = useState(false)
+  const [photoError, setPhotoError] = useState('')
+  const [draftPhoto, setDraftPhoto] = useState(null)
+  const [photoBusy, setPhotoBusy] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [editingPhoto, setEditingPhoto] = useState(null)
+  const [editedPhoto, setEditedPhoto] = useState(null)
+  const [editBusy, setEditBusy] = useState(false)
+  const photoTrigger = useRef(null)
+  useEffect(() => {
+    let active = true
+    readPhotos().then(saved => { if (active) { setPhotos(saved); setPhotoReady(true) } })
+      .catch(() => { if (active) setPhotoError('Não foi possível acessar as fotos deste aparelho. Reabra o aplicativo ou verifique as permissões de armazenamento do navegador.') })
+    return () => { active = false }
+  }, [])
   const [today, setToday] = useState(() => new Date())
   useEffect(() => {
     const refresh = () => setToday(new Date())
@@ -33,6 +51,8 @@ export default function Closet({ children }) {
   function closeForm() {
     setFormOpen(false)
     setCategory('')
+    setDraftPhoto(null)
+    setPhotoBusy(false)
     addButton.current?.focus()
   }
 
@@ -49,22 +69,57 @@ export default function Closet({ children }) {
     }
   }
 
-  function addProduct(event) {
+  async function addProduct(event) {
     event.preventDefault()
+    if (photoBusy || saving) return
     const fields = Object.fromEntries(new FormData(event.currentTarget))
     let product
     try { product = createProduct(fields) }
     catch (error) { setError(error.message); return }
-    if (persist([product, ...products])) {
-      setMessage('Produto adicionado ao seu armário.')
-      closeForm()
-    }
+    setSaving(true)
+    try {
+      if (draftPhoto) await savePhoto(product.id, draftPhoto)
+      if (persist([product, ...products])) {
+        if (draftPhoto) setPhotos(previous => ({ ...previous, [product.id]: draftPhoto }))
+        setMessage('Produto adicionado ao seu armário.')
+        closeForm()
+      } else if (draftPhoto) {
+        await savePhoto(product.id, null)
+      }
+    } catch {
+      setError('Não foi possível salvar a foto neste aparelho. Tente novamente ou remova a foto para cadastrar o produto sem ela.')
+    } finally { setSaving(false) }
   }
 
-  function removeProduct(product) {
+  function closePhotoEditor() {
+    setEditingPhoto(null)
+    setEditedPhoto(null)
+    setEditBusy(false)
+    photoTrigger.current?.focus()
+  }
+
+  async function updatePhoto(event) {
+    event.preventDefault()
+    if (editBusy || saving) return
+    setSaving(true)
+    try {
+      await savePhoto(editingPhoto.id, editedPhoto)
+      setPhotos(previous => ({ ...previous, [editingPhoto.id]: editedPhoto }))
+      setMessage(editedPhoto ? 'Foto salva neste aparelho.' : 'Foto removida. A figura do produto voltou a aparecer.')
+      setError('')
+      closePhotoEditor()
+    } catch {
+      setError('Não foi possível salvar a foto. A foto anterior foi mantida; verifique o espaço disponível e tente novamente.')
+    } finally { setSaving(false) }
+  }
+
+  async function removeProduct(product) {
+    if (saving) return
     if (!window.confirm(`Excluir “${product.name}” do seu armário? Essa ação não pode ser desfeita.`)) return
     if (persist(products.filter(item => item.id !== product.id))) {
       setMessage('Produto excluído do seu armário.')
+      setPhotos(previous => { const next = { ...previous }; delete next[product.id]; return next })
+      try { await savePhoto(product.id, null) } catch { setError('Produto excluído, mas não foi possível limpar a foto do armazenamento deste aparelho.') }
       addButton.current?.focus()
     }
   }
@@ -82,6 +137,7 @@ export default function Closet({ children }) {
       aria-expanded={isFormOpen} aria-controls="product-form" onClick={() => { setFormOpen(true); setMessage('') }}>
       <span aria-hidden="true">＋ </span>Adicionar produto
     </button>
+    {photoError && <p className="form-error" role="alert">{photoError}</p>}
     {error && <p className="form-error" role="alert">{error}</p>}
     <p className="save-status" role="status">{message}</p>
     {isFormOpen && <form id="product-form" className="product-form" onSubmit={addProduct} aria-labelledby="form-title">
@@ -98,24 +154,54 @@ export default function Closet({ children }) {
       <label htmlFor="product-expiry">Validade <span className="optional-label">(opcional)</span></label>
       <input id="product-expiry" type="month" name="expiry" min="1000-01" max="9999-12" placeholder="AAAA-MM" aria-describedby="expiry-help" />
       <p id="expiry-help" className="field-help">Mês e ano. Consideramos o último dia do mês como vencimento.</p>
+      <PhotoPicker value={draftPhoto} onChange={setDraftPhoto} onBusy={setPhotoBusy} disabled={!photoReady || saving} />
       <div className="form-actions">
-        <button className="primary-button" type="submit">Salvar produto</button>
-        <button className="secondary-button" type="button" onClick={closeForm}>Cancelar</button>
+        <button className="primary-button" type="submit" disabled={photoBusy || saving}>Salvar produto</button>
+        <button className="secondary-button" type="button" onClick={closeForm} disabled={saving}>Cancelar</button>
       </div>
     </form>}
     {products.length ? <ul className="product-grid">
       {products.map(product => {
         const status = expiryStatus(product.expiry, today)
         return <li key={product.id} className="product-card">
-        <ProductIcon type={productIcon(product.name)} />
+        {photos[product.id] ? <img className="product-photo" src={photos[product.id]} alt={`Foto de ${product.name}`} /> : <ProductIcon type={productIcon(product.name)} />}
         <span className="product-category">{product.category}</span>
         <h3>{product.name}</h3>
         <p className="product-brand">{product.brand}</p>
         {formatExpiry(product.expiry) && <p className="product-expiry">{formatExpiry(product.expiry)}</p>}
         {status && <span className={`expiry-badge product-expiry-badge ${status}`}>{status === 'expired' ? 'Vencido' : 'Vence em breve'}</span>}
-        <button type="button" className="delete-button" aria-label={`Excluir ${product.name}`} onClick={() => removeProduct(product)} disabled={!!initial.error}>Excluir</button>
+        <button type="button" className="secondary-button photo-edit-button" disabled={!photoReady || saving || !!initial.error}
+          aria-label={`${photos[product.id] ? 'Alterar' : 'Adicionar'} foto de ${product.name}`} onClick={event => {
+            photoTrigger.current = event.currentTarget
+            setEditingPhoto(product); setEditedPhoto(photos[product.id] || null); setError('')
+          }}>{photos[product.id] ? 'Alterar foto' : 'Adicionar foto'}</button>
+        <button type="button" className="delete-button" aria-label={`Excluir ${product.name}`} onClick={() => removeProduct(product)} disabled={!!initial.error || saving}>Excluir</button>
       </li>})}
     </ul> : !initial.error && children}
+    {editingPhoto && <PhotoDialog onClose={closePhotoEditor} saving={saving}>
+      <form onSubmit={updatePhoto}>
+        <h3 id="photo-editor-title">Foto de {editingPhoto.name}</h3>
+        <PhotoPicker value={editedPhoto} onChange={setEditedPhoto} onBusy={setEditBusy} disabled={saving} />
+        {error && <p className="form-error" role="alert">{error}</p>}
+        <div className="form-actions">
+          <button type="submit" className="primary-button" disabled={editBusy || saving}>Salvar foto</button>
+          <button type="button" className="secondary-button" onClick={closePhotoEditor} disabled={saving}>Cancelar</button>
+        </div>
+      </form>
+    </PhotoDialog>}
     <p className="storage-note">Seus produtos ficam salvos neste navegador, neste aparelho.</p>
   </section>
+}
+
+function PhotoDialog({ children, onClose, saving }) {
+  const dialog = useRef(null)
+  useEffect(() => {
+    const element = dialog.current
+    element.showModal()
+    return () => element.close()
+  }, [])
+  return <dialog ref={dialog} className="photo-dialog" aria-labelledby="photo-editor-title" onCancel={event => {
+    event.preventDefault()
+    if (!saving) onClose()
+  }}>{children}</dialog>
 }

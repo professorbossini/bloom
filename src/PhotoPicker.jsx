@@ -1,0 +1,38 @@
+import { useEffect, useId, useRef, useState } from 'react'
+import { compressPhoto } from './photos.js'
+
+export default function PhotoPicker({ value, onChange, onBusy, disabled = false }) {
+  const input = useRef(null)
+  const requestId = useRef(0)
+  const helpId = useId()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  useEffect(() => () => { requestId.current += 1 }, [])
+  async function choose(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    const request = ++requestId.current
+    setBusy(true); onBusy(true); setError('')
+    try {
+      const photo = await compressPhoto(file)
+      if (request === requestId.current) onChange(photo)
+    } catch (error) {
+      if (request === requestId.current) setError(error.message)
+    } finally {
+      if (request === requestId.current) { setBusy(false); onBusy(false) }
+    }
+  }
+  return <fieldset className="photo-picker" disabled={disabled || busy}>
+    <legend>Foto <span className="optional-label">(opcional)</span></legend>
+    {value && <img className="photo-preview" src={value} alt="Prévia da foto do produto" />}
+    <input ref={input} type="file" accept="image/*" capture="environment" onChange={choose} hidden aria-label="Selecionar foto do produto" />
+    <div className="photo-actions">
+      <button className="secondary-button" type="button" onClick={() => input.current?.click()} aria-describedby={helpId}>{value ? 'Trocar foto' : 'Tirar foto'}</button>
+      {value && <button className="secondary-button" type="button" onClick={() => { onChange(null); setError('') }}>Remover foto</button>}
+    </div>
+    <p className="field-help" id={helpId}>No celular, use a câmera; no computador, escolha uma imagem. A foto será reduzida e ficará só neste aparelho.</p>
+    {busy && <p role="status">Preparando foto…</p>}
+    {error && <p className="form-error" role="alert">{error}</p>}
+  </fieldset>
+}
