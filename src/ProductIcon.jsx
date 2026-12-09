@@ -22,7 +22,7 @@ export const ICON_SHAPES = {
 }
 export default function ProductIcon({ type = 'generic' }) {
   return <svg className="product-icon" viewBox="0 0 80 80" aria-hidden="true" focusable="false">
-    <circle cx="40" cy="40" r="39" fill="#fff3f7"/>
-    <g fill="#f3d5e1" stroke="#ac6682" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{ICON_SHAPES[type] ?? ICON_SHAPES.generic}</g>
+    <circle cx="40" cy="40" r="39" fill="#F2E5D2"/>
+    <g fill="#F2D4DC" stroke="#743B52" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{ICON_SHAPES[type] ?? ICON_SHAPES.generic}</g>
   </svg>
 }

@@ -50,7 +50,7 @@ export default function App() {
         <section className="welcome" aria-labelledby="title">
           <span className="eyebrow">BELEZA QUE FLORESCE EM VOCÊ</span>
           <h1 id="title">Bloom<span aria-hidden="true">.</span></h1>
-          <p className="tagline" lang="en">Be beautiful. Be confident. Be free.</p>
+          <p className="tagline" lang="en">Beauty starts from within.</p>
           <p className="intro">Um cantinho para a sua beleza.<br />Do seu jeito, no seu tempo.</p>
         </section>
         <div hidden={screen !== 'closet'}>
@@ -59,14 +59,14 @@ export default function App() {
             <div className="illustration" aria-hidden="true">
               <span className="sparkle sparkle-one">✧</span>
               <svg viewBox="0 0 160 160" fill="none">
-                <rect x="35" y="22" width="90" height="116" rx="40" fill="#fff9fb" stroke="#CB829B" strokeWidth="2" />
-                <path d="M80 24v112M37 97h86" stroke="#CB829B" strokeWidth="2" />
-                <path d="M49 138v8m62-8v8" stroke="#CB829B" strokeWidth="3" strokeLinecap="round" />
-                <circle cx="70" cy="78" r="3" fill="#B66482" /><circle cx="90" cy="78" r="3" fill="#B66482" />
-                <rect x="49" y="105" width="18" height="22" rx="4" fill="#EDC6D4" />
-                <path d="M54 105v-5h8v5" stroke="#CB829B" strokeWidth="2" />
-                <rect x="94" y="111" width="17" height="16" rx="3" fill="#D99BB2" />
-                <path d="M98 111v-7h9v7" stroke="#CB829B" strokeWidth="2" />
+                <rect x="35" y="22" width="90" height="116" rx="40" fill="#FFFCF7" stroke="#9D7C65" strokeWidth="2" />
+                <path d="M80 24v112M37 97h86" stroke="#9D7C65" strokeWidth="2" />
+                <path d="M49 138v8m62-8v8" stroke="#9D7C65" strokeWidth="3" strokeLinecap="round" />
+                <circle cx="70" cy="78" r="3" fill="#743B52" /><circle cx="90" cy="78" r="3" fill="#743B52" />
+                <rect x="49" y="105" width="18" height="22" rx="4" fill="#F2D4DC" />
+                <path d="M54 105v-5h8v5" stroke="#9D7C65" strokeWidth="2" />
+                <rect x="94" y="111" width="17" height="16" rx="3" fill="#A4824A" />
+                <path d="M98 111v-7h9v7" stroke="#9D7C65" strokeWidth="2" />
               </svg>
               <span className="sparkle sparkle-two">✧</span>
             </div>

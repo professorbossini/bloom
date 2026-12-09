@@ -11,7 +11,7 @@ export default defineConfig({
       id: '/bloom/', name: 'Bloom', short_name: 'Bloom',
       description: 'Bloom, o meu armário de beleza.', lang: 'pt-BR',
       start_url: '/bloom/', scope: '/bloom/', display: 'standalone',
-      theme_color: '#E7A0B5', background_color: '#FFF8FA',
+      theme_color: '#F2D4DC', background_color: '#FFFCF7',
       icons: [
         { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
         { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

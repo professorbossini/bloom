@@ -72,3 +72,7 @@ O campo Marca sugere 100 marcas nacionais e internacionais conhecidas no Brasil,
 ## Inteligência
 
 A tela Inteligência permite salvar localmente o endereço do servidor e o código de acesso, e testar uma pergunta curta. O Worker está em [ia](ia/README.md), com instruções completas para publicar pelo GitHub na Cloudflare. OPENAI_API_KEY fica somente no segredo do Worker, nunca no aplicativo. O teste requer internet e não envia produtos ou fotos. O workflow do GitHub Pages permanece inalterado.
+
+## Identidade visual
+
+Frase: “Beauty starts from within.” Paleta rosa pétala (#F2D4DC), branco perolado (#FFFCF7), champagne (#F2E5D2) e detalhes dourados (#A4824A), com textos e botões em tons escuros para leitura. A identidade abrange todas as telas, ilustrações, ícones instaláveis e tema do PWA. A atualização é visual e não altera armazenamento ou funcionalidades.

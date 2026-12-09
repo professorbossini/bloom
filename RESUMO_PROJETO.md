@@ -76,3 +76,9 @@ Tela Inteligência com endereço HTTPS e código em campo senha, salvos no local
 29 testes aprovados (incluindo autenticação, origens, preflight, limites, erros, contrato OpenAI simulado e configurações locais); build PWA aprovado. Integração real permanece pendente da publicação na Cloudflare e configuração dos segredos pelo usuário. Nenhuma chave real foi fornecida ou usada.
 
 Wrangler deploy --dry-run também validou o pacote do Worker (5,77 KiB), sem implantação e sem segredos. Confirmado que .github/workflows/deploy.yml não foi alterado.
+
+## Identidade visual — 08/12/2026
+
+Autorizado envio direto à main. Nova frase “Beauty starts from within.”; rosa pétala, branco perolado, champagne e detalhes dourados, com superfícies leves, filetes e flor em medalhão. Paleta centralizada em variáveis CSS aplicada ao armário, sugestões, formulário, fotos, avisos e Inteligência. SVG e PNG de instalação (192, 512, maskable e Apple Touch) atualizados; theme_color #F2D4DC, background_color #FFFCF7. Mantidos id, scope, start_url e caminhos dos ícones.
+
+Validação: contraste calculado para botões, avisos e textos auxiliares >=4,5:1; botão principal 8,43:1, vence em breve 6,63:1, vencido 6,19:1. Bordas dos campos >=3:1. Ícone conferido visualmente. 29 testes funcionais aprovados. Nenhuma alteração nos módulos de armazenamento, lógica de cadastro, fotos, validade, IA ou workflow. Produtos e dados locais preservados; nenhuma migração necessária.
