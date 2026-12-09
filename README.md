@@ -59,7 +59,7 @@ As figuras SVG foram desenhadas no próprio código e acompanham o aplicativo, s
 
 ## Fotos dos produtos
 
-Use **Tirar foto** no cadastro: no celular, o seletor solicita a câmera traseira; no computador, permite escolher uma imagem. A opção exata de câmera/galeria depende do navegador e do aparelho. Uma prévia permite trocar ou remover a foto antes de salvar. Nos cartões, **Adicionar foto** ou **Alterar foto** abre a edição; **Cancelar** mantém a foto anterior. Sem foto, o produto mantém sua ilustração.
+Use **Tirar foto** no cadastro: no celular, o seletor solicita a câmera traseira; no computador, abre uma janela com webcam ao vivo e a alternativa de escolher um arquivo. A opção exata de câmera/galeria depende do navegador e do aparelho. Uma prévia permite trocar ou remover a foto antes de salvar. Nos cartões, **Adicionar foto** ou **Alterar foto** abre a edição; **Cancelar** mantém a foto anterior. Sem foto, o produto mantém sua ilustração.
 
 As fotos são reduzidas localmente para JPEG, até 960 pixels no maior lado e 180 KiB de imagem (a representação em texto adiciona cerca de 33%). O aplicativo remove metadados ao redesenhar a imagem. Arquivos originais de até 25 MiB são aceitos; formatos que o navegador não decodifica exibem uma mensagem para escolher JPEG ou PNG.
 
@@ -76,3 +76,9 @@ A tela Inteligência permite salvar localmente o endereço do servidor e o códi
 ## Identidade visual
 
 Frase: “Beauty starts from within.” Paleta rosa pétala (#F2D4DC), branco perolado (#FFFCF7), champagne (#F2E5D2) e detalhes dourados (#A4824A), com textos e botões em tons escuros para leitura. A identidade abrange todas as telas, ilustrações, ícones instaláveis e tema do PWA. A atualização é visual e não altera armazenamento ou funcionalidades.
+
+## Confirmação e webcam
+
+Excluir abre uma janela do Bloom com o nome do produto. Somente o botão Excluir confirma; Cancelar, Esc ou clicar fora fecham sem apagar.
+
+No computador, Tirar foto/Trocar foto abre a webcam dentro do Bloom. Capturar gera uma imagem local, que segue para a prévia e compressão já existentes. Escolher arquivo funciona mesmo sem câmera ou com permissão negada. Cancelar, Esc ou clicar fora encerram a captura. Todas as trilhas da câmera são desligadas ao sair, inclusive se a permissão chegar após fechar. No celular, o seletor de câmera nativo permanece. Nenhum áudio é solicitado; não há envio de imagem para servidor.

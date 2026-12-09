@@ -1,3 +1,4 @@
+import BloomDialog from './BloomDialog.jsx'
 import BrandInput from './BrandInput.jsx'
 import PhotoPicker from './PhotoPicker.jsx'
 import { readPhotos, savePhoto } from './photos.js'
@@ -13,6 +14,8 @@ export default function Closet({ children }) {
     try { return { products: readProducts(window.localStorage), error: '' } }
     catch { return { products: [], error: 'Não foi possível ler os produtos salvos. Reabra o aplicativo ou verifique o armazenamento do navegador. Os dados existentes não foram alterados.' } }
   })
+  const [deleting, setDeleting] = useState(null)
+  const deleteTrigger = useRef(null)
   const [products, setProducts] = useState(initial.products)
   const [isFormOpen, setFormOpen] = useState(false)
   const [error, setError] = useState(initial.error)
@@ -114,15 +117,23 @@ export default function Closet({ children }) {
     } finally { setSaving(false) }
   }
 
-  async function removeProduct(product) {
-    if (saving) return
-    if (!window.confirm(`Excluir “${product.name}” do seu armário? Essa ação não pode ser desfeita.`)) return
+  function cancelDelete() {
+    setDeleting(null)
+    deleteTrigger.current?.focus()
+  }
+
+  async function removeProduct() {
+    if (saving || !deleting) return
+    const product = deleting
+    setSaving(true)
     if (persist(products.filter(item => item.id !== product.id))) {
+      setDeleting(null)
       setMessage('Produto excluído do seu armário.')
       setPhotos(previous => { const next = { ...previous }; delete next[product.id]; return next })
       try { await savePhoto(product.id, null) } catch { setError('Produto excluído, mas não foi possível limpar a foto do armazenamento deste aparelho.') }
       addButton.current?.focus()
     }
+    setSaving(false)
   }
 
   return <section className="closet" aria-labelledby="closet-title">
@@ -176,9 +187,18 @@ export default function Closet({ children }) {
             photoTrigger.current = event.currentTarget
             setEditingPhoto(product); setEditedPhoto(photos[product.id] || null); setError('')
           }}>{photos[product.id] ? 'Alterar foto' : 'Adicionar foto'}</button>
-        <button type="button" className="delete-button" aria-label={`Excluir ${product.name}`} onClick={() => removeProduct(product)} disabled={!!initial.error || saving}>Excluir</button>
+        <button type="button" className="delete-button" aria-label={`Excluir ${product.name}`} onClick={event => { deleteTrigger.current = event.currentTarget; setError(''); setDeleting(product) }} disabled={!!initial.error || saving}>Excluir</button>
       </li>})}
     </ul> : !initial.error && children}
+    {deleting && <BloomDialog titleId="delete-title" onClose={cancelDelete} locked={saving}>
+      <h3 id="delete-title">Excluir produto?</h3>
+      <p>Deseja excluir <strong className="delete-product-name">{deleting.name}</strong> do seu armário? Essa ação não pode ser desfeita.</p>
+      {error && <p className="form-error" role="alert">{error}</p>}
+      <div className="form-actions">
+        <button type="button" className="secondary-button" autoFocus onClick={cancelDelete} disabled={saving}>Cancelar</button>
+        <button type="button" className="primary-button" onClick={removeProduct} disabled={saving}>{saving ? 'Excluindo…' : 'Excluir'}</button>
+      </div>
+    </BloomDialog>}
     {editingPhoto && <PhotoDialog onClose={closePhotoEditor} saving={saving}>
       <form onSubmit={updatePhoto}>
         <h3 id="photo-editor-title">Foto de {editingPhoto.name}</h3>

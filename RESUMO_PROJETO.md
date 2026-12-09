@@ -82,3 +82,11 @@ Wrangler deploy --dry-run também validou o pacote do Worker (5,77 KiB), sem imp
 Autorizado envio direto à main. Nova frase “Beauty starts from within.”; rosa pétala, branco perolado, champagne e detalhes dourados, com superfícies leves, filetes e flor em medalhão. Paleta centralizada em variáveis CSS aplicada ao armário, sugestões, formulário, fotos, avisos e Inteligência. SVG e PNG de instalação (192, 512, maskable e Apple Touch) atualizados; theme_color #F2D4DC, background_color #FFFCF7. Mantidos id, scope, start_url e caminhos dos ícones.
 
 Validação: contraste calculado para botões, avisos e textos auxiliares >=4,5:1; botão principal 8,43:1, vence em breve 6,63:1, vencido 6,19:1. Bordas dos campos >=3:1. Ícone conferido visualmente. 29 testes funcionais aprovados. Nenhuma alteração nos módulos de armazenamento, lógica de cadastro, fotos, validade, IA ou workflow. Produtos e dados locais preservados; nenhuma migração necessária.
+
+## Confirmação Bloom e webcam — 08/12/2026
+
+Autorizado envio direto à main. Substituído window.confirm por BloomDialog com nome do produto, foco inicial em Cancelar, confirmação explícita Excluir, Esc e clique no backdrop cancelando. Falha de persistência mantém a janela e os dados. Modal nativo estilizado e renderizado em portal, com restauração de foco.
+
+Desktop: CameraDialog solicita getUserMedia somente ao abrir por ação do usuário, apenas vídeo; prévia ao vivo, Capturar e Escolher arquivo. Falta de suporte/câmera, permissão negada ou câmera ocupada exibem aviso e mantêm seleção de arquivo. Captura entra no fluxo existente de compressão e prévia; foto só persiste ao salvar. Câmera encerrada ao cancelar, capturar, escolher arquivo, desmontar e ao receber permissão tardia após fechamento. Celulares/iPad mantêm capture=environment.
+
+Validação: build PWA e 32 testes Node aprovados. DOM simulado confirmou os três cancelamentos sem exclusão, confirmação efetiva, captura com vídeo simulado, encerramento de trilhas, fallback por permissão negada e limpeza de permissão tardia. Teste físico da webcam permanece pendente. Armazenamento e demais funções preservados.
