@@ -64,3 +64,7 @@ Use **Tirar foto** no cadastro: no celular, o seletor solicita a câmera traseir
 As fotos são reduzidas localmente para JPEG, até 960 pixels no maior lado e 180 KiB de imagem (a representação em texto adiciona cerca de 33%). O aplicativo remove metadados ao redesenhar a imagem. Arquivos originais de até 25 MiB são aceitos; formatos que o navegador não decodifica exibem uma mensagem para escolher JPEG ou PNG.
 
 As fotos ficam em IndexedDB, separadas dos cadastros em localStorage, sem upload para servidor ou sincronização entre aparelhos. Funcionam offline depois que o PWA estiver disponível offline. Limpar os dados do site remove também as fotos.
+
+## Sugestões de marcas
+
+O campo Marca sugere 100 marcas nacionais e internacionais conhecidas no Brasil, apenas em texto. A seleção editorial não representa um ranking de vendas; foi complementada pelos catálogos brasileiros de Beleza na Web e Sephora. A busca ignora acentos, pontuação e maiúsculas. É possível selecionar com toque, clique ou setas/Enter; Escape fecha as sugestões. Marcas fora da lista continuam aceitas. A lista está incluída no aplicativo e funciona offline, sem consultar serviços externos.

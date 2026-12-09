@@ -58,3 +58,9 @@ Autorizado envio direto à main. PhotoPicker usa seletor local image/* com captu
 Compressão local em canvas para JPEG até 960 px e 180 KiB (base64 adiciona cerca de 33%), com redução adicional se necessário. Sem envio de dados; fotos em IndexedDB bloom-photos/photos, chave igual ao ID do produto. Cadastros anteriores e suas validades mantidos na mesma chave localStorage. Erros de armazenamento/decodificação são informados; durante processamento/gravação, salvar fica indisponível. Exclusão do produto também remove sua foto.
 
 Validação: 17 testes Node aprovados, incluindo IndexedDB entre conexões, troca/remoção, dimensionamento, limite de tamanho e descarte de URL temporária. Teste de interface em DOM simulado aprovado para prévia, remoção/cancelamento, remoção/salvamento, volta da figura, configuração de captura e cadastro sem foto. Build PWA aprovado. Captura física de câmera e validação visual no celular permanecem pendentes.
+
+## Sugestões de marcas — 08/12/2026
+
+Solicitado e autorizado envio direto à main: 100 marcas nacionais e internacionais, sugestões apenas em texto, cadastro livre e funcionamento offline. Implementados brands.js e BrandInput.jsx; catálogo editorial sem alegação de ranking estatístico, complementado pelos catálogos públicos de Beleza na Web e Sephora Brasil. Nenhum logotipo ou imagem de marca utilizado. Busca ignora acentos, espaços e pontuação; seleção por toque/clique ou setas/Enter, Escape fecha. Dados antigos preservados.
+
+Validação: 20 testes Node aprovados; build PWA aprovado com catálogo no bundle em precache. Revisão do componente confirma sugestões somente em texto; teste interativo desta alteração permanece pendente, pois o ambiente temporário de teste DOM da etapa anterior não está mais disponível.

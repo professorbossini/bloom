@@ -1,3 +1,4 @@
+import BrandInput from './BrandInput.jsx'
 import PhotoPicker from './PhotoPicker.jsx'
 import { readPhotos, savePhoto } from './photos.js'
 import ProductIcon from './ProductIcon.jsx'
@@ -145,7 +146,7 @@ export default function Closet({ children }) {
       <label htmlFor="product-name">Nome do produto</label>
       <ProductNameInput onSelect={item => setCategory(item.category)} />
       <label htmlFor="product-brand">Marca</label>
-      <input id="product-brand" name="brand" required maxLength={80} placeholder="Ex.: A marca do seu favorito" />
+      <BrandInput />
       <label htmlFor="product-category">Categoria</label>
       <select id="product-category" name="category" required value={category} onChange={event => setCategory(event.target.value)}>
         <option value="" disabled>Selecione uma categoria</option>
