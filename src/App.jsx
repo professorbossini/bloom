@@ -1,7 +1,9 @@
+import Intelligence from './Intelligence.jsx'
 import { useEffect, useState } from 'react'
 import Closet from './Closet.jsx'
 
 export default function App() {
+  const [screen, setScreen] = useState('closet')
   const [installPrompt, setInstallPrompt] = useState(null)
   const [offlineReady, setOfflineReady] = useState(false)
   const [installed, setInstalled] = useState(() => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true)
@@ -40,6 +42,10 @@ export default function App() {
         <span className="edition">SEU MOMENTO DE CUIDADO</span>
         <span className="heart" aria-hidden="true">♡</span>
       </header>
+      <nav className="app-navigation" aria-label="Navegação principal">
+        <button type="button" aria-current={screen === 'closet' ? 'page' : undefined} onClick={() => setScreen('closet')}>Meu armário</button>
+        <button type="button" aria-current={screen === 'ai' ? 'page' : undefined} onClick={() => setScreen('ai')}>Inteligência</button>
+      </nav>
       <main>
         <section className="welcome" aria-labelledby="title">
           <span className="eyebrow">BELEZA QUE FLORESCE EM VOCÊ</span>
@@ -47,6 +53,7 @@ export default function App() {
           <p className="tagline" lang="en">Be beautiful. Be confident. Be free.</p>
           <p className="intro">Um cantinho para a sua beleza.<br />Do seu jeito, no seu tempo.</p>
         </section>
+        <div hidden={screen !== 'closet'}>
         <Closet>
           <div className="empty-state">
             <div className="illustration" aria-hidden="true">
@@ -68,6 +75,8 @@ export default function App() {
             <span className="little-flower" aria-hidden="true">✿</span>
           </div>
         </Closet>
+        </div>
+        {screen === 'ai' && <Intelligence />}
         {!installed && <aside className="install-card" aria-label="Instalação do aplicativo">
           <div><h2>Seu Bloom, sempre por perto</h2><p>Tenha este cantinho na sua tela inicial.</p></div>
           {installPrompt ? <button onClick={install}>Instalar Bloom <span aria-hidden="true">↗</span></button> : <details><summary>Como instalar</summary><p>No iPhone ou iPad, abra no Safari, toque em Compartilhar e em “Adicionar à Tela de Início”. No Android ou computador, procure “Instalar aplicativo” ou “Adicionar à tela inicial” no menu do navegador.</p></details>}

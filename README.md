@@ -68,3 +68,7 @@ As fotos ficam em IndexedDB, separadas dos cadastros em localStorage, sem upload
 ## Sugestões de marcas
 
 O campo Marca sugere 100 marcas nacionais e internacionais conhecidas no Brasil, apenas em texto. A seleção editorial não representa um ranking de vendas; foi complementada pelos catálogos brasileiros de Beleza na Web e Sephora. A busca ignora acentos, pontuação e maiúsculas. É possível selecionar com toque, clique ou setas/Enter; Escape fecha as sugestões. Marcas fora da lista continuam aceitas. A lista está incluída no aplicativo e funciona offline, sem consultar serviços externos.
+
+## Inteligência
+
+A tela Inteligência permite salvar localmente o endereço do servidor e o código de acesso, e testar uma pergunta curta. O Worker está em [ia](ia/README.md), com instruções completas para publicar pelo GitHub na Cloudflare. OPENAI_API_KEY fica somente no segredo do Worker, nunca no aplicativo. O teste requer internet e não envia produtos ou fotos. O workflow do GitHub Pages permanece inalterado.

@@ -1,0 +1,77 @@
+# Bloom IA
+
+Cloudflare Worker independente do site React. O deploy do GitHub Pages permanece na raiz, sem alterações no workflow. Este Worker atende somente `POST /teste`, com JSON `{ "pergunta": "Olá!" }`, e devolve `{ "resposta": "..." }`.
+
+## Publicar pelo painel da Cloudflare
+
+1. Acesse https://dash.cloudflare.com e abra **Workers & Pages → Create application → Connect GitHub** (ou **Import a repository**).
+2. Autorize acesso ao repositório **professorbossini/bloom** e selecione-o. Crie uma aplicação **Workers**, não um projeto Pages.
+3. Configure:
+
+| Campo | Valor |
+| --- | --- |
+| Nome do Worker | `bloom-ia` (igual ao Wrangler) |
+| Branch de produção | `main` |
+| Root directory / Diretório raiz | `ia` |
+| Build command / Comando de build | deixar vazio |
+| Deploy command / Comando de deploy | `npx wrangler deploy` |
+
+4. Clique em **Deploy**. O Worker pode ser publicado antes dos segredos; até configurá-los, recusará o teste com erro de configuração.
+5. Abra o Worker **bloom-ia → Settings → Variables and Secrets → Add**. Selecione o tipo **Secret** e crie os dois segredos abaixo. São segredos de execução do Worker, não variáveis de build.
+
+| Nome | Conteúdo |
+| --- | --- |
+| `OPENAI_API_KEY` | Sua chave da API OpenAI, criada no painel da OpenAI |
+| `BLOOM_CODIGO` | Um código privado escolhido por você; prefira um código longo, com letras e números, sem espaços nas extremidades |
+
+6. Salve e publique as alterações (**Deploy**, quando solicitado).
+7. Copie a URL HTTPS `https://bloom-ia.<sua-conta>.workers.dev` exibida em **Domains & Routes**. Não precisa criar domínio próprio para o Worker.
+8. Abra o Bloom publicado em um dos domínios permitidos e entre em **Inteligência**. Informe a URL e o mesmo código `BLOOM_CODIGO`; pressione **Testar**. Não coloque a chave OpenAI no aplicativo.
+
+Os próximos pushes na main serão publicados pela integração Git da Cloudflare. Opcionalmente, limite os Build watch paths a `ia/**` para evitar deploys do Worker em alterações só do front-end. Não crie uma segunda publicação Cloudflare Pages para o Bloom.
+
+## Modelo
+
+`OPENAI_MODEL` está no campo `vars` de `wrangler.jsonc`, inicialmente `gpt-5.4-mini`. Ele aceita texto e imagens, mas esta etapa transmite apenas texto. Para trocar, edite esse valor no repositório e publique; escolha um modelo compatível com a Responses API e com `max_output_tokens`. O arquivo Wrangler é a fonte de configuração; uma edição só no painel pode ser substituída no próximo deploy.
+
+A conta/projeto da API OpenAI precisa ter acesso ao modelo e créditos ou faturamento disponível. As chamadas podem gerar cobrança na OpenAI. O Worker usa `store: false`; isso não altera outras políticas de retenção do provedor.
+
+## Acesso e dados
+
+- Origens exatas permitidas: `https://professorbossini.github.io` e `https://professorbossini.dev`. Não inclui www, localhost, HTTP nem outros subdomínios. CORS trabalha por origem, não por caminho `/bloom/`.
+- O POST exige `X-Bloom-Codigo`, enviado com `encodeURIComponent` e comparado ao segredo por hashes de tamanho fixo. O preflight OPTIONS permite ao navegador preparar o POST, sem chamar a IA.
+- CORS restringe os navegadores; clientes externos podem falsificar Origin. A autenticação efetiva é o código privado. Esta etapa não implementa contas individuais nem cota por usuário; não compartilhe o código publicamente.
+- A pergunta tem até 500 caracteres, o corpo até 4096 bytes, a saída até 512 tokens e há timeout de 25 segundos para a OpenAI.
+- Segredos não são incluídos no repositório, no front-end ou em mensagens de erro. Não há logs de perguntas, códigos ou chaves no código do Worker. Nunca coloque segredos em `vars`, `VITE_*`, README ou commits.
+- O navegador guarda somente endereço e código no localStorage sob `bloom.ia.settings.v1`, ao pressionar Testar. O código é enviado ao Worker via HTTPS. A pergunta é enviada à OpenAI pelo Worker; produtos e fotos não são enviados. A resposta não é persistida.
+- Os dados locais são separados por origem: trocar de github.io para professorbossini.dev requer informar novamente as configurações naquele domínio.
+- A tela pode abrir offline, mas o teste exige internet. O armário, fotos e sugestões continuam offline.
+
+## Verificação local
+
+Use Node 22.12 ou superior. Dentro de `ia`:
+
+```sh
+npm ci
+npm test
+npm run check
+```
+
+`check` valida o bundle com `wrangler deploy --dry-run`, sem publicar nem chamar OpenAI. Para desenvolvimento local, `npm run dev`; o acesso da interface continua restrito às origens de produção especificadas. Não remova a verificação de origem para publicar.
+
+## Diagnóstico
+
+- 401: confira o código de acesso.
+- 403 ou erro de CORS: confira o domínio no qual abriu o Bloom.
+- 503: faltam os segredos ou o modelo no Worker.
+- 429: confira limites/créditos na OpenAI.
+- 502: confira chave, acesso ao modelo e disponibilidade da API.
+- 504: a OpenAI demorou para responder.
+- A raiz do Worker aberta diretamente em uma aba não é uma tela: use Testar dentro do Bloom.
+
+## Documentação oficial consultada
+
+- https://developers.cloudflare.com/workers/ci-cd/builds/configuration/
+- https://developers.cloudflare.com/workers/configuration/secrets/
+- https://developers.openai.com/api/docs/models/gpt-5.4-mini
+- https://developers.openai.com/api/reference/resources/responses/methods/create

@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bloom-ia",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-08",
+  "workers_dev": true,
+  "vars": {
+    "OPENAI_MODEL": "gpt-5.4-mini"
+  },
+  "observability": { "enabled": false }
+}

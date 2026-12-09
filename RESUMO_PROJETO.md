@@ -64,3 +64,15 @@ Validação: 17 testes Node aprovados, incluindo IndexedDB entre conexões, troc
 Solicitado e autorizado envio direto à main: 100 marcas nacionais e internacionais, sugestões apenas em texto, cadastro livre e funcionamento offline. Implementados brands.js e BrandInput.jsx; catálogo editorial sem alegação de ranking estatístico, complementado pelos catálogos públicos de Beleza na Web e Sephora Brasil. Nenhum logotipo ou imagem de marca utilizado. Busca ignora acentos, espaços e pontuação; seleção por toque/clique ou setas/Enter, Escape fecha. Dados antigos preservados.
 
 Validação: 20 testes Node aprovados; build PWA aprovado com catálogo no bundle em precache. Revisão do componente confirma sugestões somente em texto; teste interativo desta alteração permanece pendente, pois o ambiente temporário de teste DOM da etapa anterior não está mais disponível.
+
+## Integração inicial de IA — 08/12/2026
+
+Autorizado envio direto à main. Worker isolado em ia, com Wrangler e lockfile próprios, implantação por Workers Builds a partir do GitHub. Nome bloom-ia; root directory ia; build vazio; deploy npx wrangler deploy. Segredos de execução OPENAI_API_KEY e BLOOM_CODIGO devem ser criados pelo usuário no painel. OPENAI_MODEL=gpt-5.4-mini em vars, modelo com entrada de imagens, mas endpoint atual recebe apenas texto.
+
+POST /teste aceita pergunta de até 500 caracteres e requer código; body limitado, timeout, resposta curta, store:false e erros sanitizados. CORS exato para https://professorbossini.github.io e https://professorbossini.dev, incluindo preflight OPTIONS sem chamada IA. CORS não substitui autenticação; código é obrigatório. Chave OpenAI somente no Worker.
+
+Tela Inteligência com endereço HTTPS e código em campo senha, salvos no localStorage separado ao testar. Erros de conexão, código e configuração apresentados em português; sem envio de produtos/fotos. Armário e workflow Pages preservados. Documentação completa em ia/README.md.
+
+29 testes aprovados (incluindo autenticação, origens, preflight, limites, erros, contrato OpenAI simulado e configurações locais); build PWA aprovado. Integração real permanece pendente da publicação na Cloudflare e configuração dos segredos pelo usuário. Nenhuma chave real foi fornecida ou usada.
+
+Wrangler deploy --dry-run também validou o pacote do Worker (5,77 KiB), sem implantação e sem segredos. Confirmado que .github/workflows/deploy.yml não foi alterado.
