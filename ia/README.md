@@ -111,3 +111,15 @@ Perfil: `bloom.skin.profile.v1`. Rotina, data e contexto da geração: `bloom.sk
 Publicação: aguarde o build da main no Cloudflare Workers Builds. Sem novos segredos, bindings ou mudanças de modelo. Teste perfil, rotina com produtos Skincare, aviso de vencidos, armário vazio, reabertura offline, alteração do armário e continuidade de /teste e /produto. A nova suíte também roda no runtime workerd com saída interceptada.
 
 Referências para os limites da orientação: American Academy of Dermatology, ordem de aplicação (https://www.aad.org/public/everyday-care/skin-care-basics/care/apply-skin-care-certain-order) e irritação/teste de produtos (https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products). Não se trata de validação clínica da saída do modelo.
+
+## Beauty Food
+
+`POST /refeicao` recebe somente `foto` como data URL JPEG reduzida (até 180 KiB, corpo até 250 KiB), com o mesmo código e CORS. A rota usa visão e JSON Schema estrito, com timeout de 45 s; o cliente aguarda até 55 s. Resposta `analise`: status reconhecida/nao_alimento/incerta, descricao, alimentos, estimativas, nutrientes e sugestao. Calorias em kcal e macronutrientes em gramas são sempre faixas inteiras min/max, com amplitude mínima; valores pontuais, invertidos, negativos ou excessivamente estreitos são recusados. Se não houver comida ou reconhecimento suficiente, estimativas=null e listas vazias, sem inventar valores.
+
+Nutrientes precisam citar fontes da própria lista reconhecida. A orientação é educativa sobre funções gerais na manutenção de pele/cabelo/unhas, sem promessa estética, diagnóstico, dieta, metas ou emagrecimento. Próxima refeição recebe uma sugestão simples de variedade, sem quantidades. A precisão não pode ser estabelecida por uma foto: porção, óleos e preparo são incertos. Aviso permanente de estimativas e não substituição de nutricionista.
+
+Histórico local no IndexedDB `bloom-meals`, store `analyses`: data, foto reduzida e análise gravadas atomicamente. Consulta offline, detalhes expansíveis, exclusão confirmada em janela Bloom (Esc/clique fora cancelam), foto e análise excluídas juntas. Falha de gravação mostra resultado não salvo e permite tentar salvar novamente; sem alegar sucesso. Troca/remoção da foto e cancelamento invalidam respostas tardias. Nenhuma alteração nos bancos de produtos/fotos ou no Skin Lab.
+
+Worker não persiste nem registra foto/resposta; no-store e store:false, sem Files API. A OpenAI recebe a imagem por solicitação explícita e mantém as políticas de retenção da conta API. Publique a main pelo Workers Builds; não há novos segredos ou bindings. Confira foto de refeição, foto sem comida, reabertura offline e exclusão. A estimativa real do modelo ainda requer conferência após deploy.
+
+Referências educativas: NIH/ODS — vitamina C e colágeno (https://ods.od.nih.gov/factsheets/VitaminC-consumer/), zinco e síntese proteica (https://ods.od.nih.gov/factsheets/Zinc-HealthProfessional/); FDA — porções e valores nutricionais (https://www.fda.gov/food/nutrition-facts-label/serving-size-nutrition-facts-label). Não constituem validação nutricional das estimativas do modelo.
