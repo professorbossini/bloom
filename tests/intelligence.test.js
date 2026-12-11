@@ -23,3 +23,21 @@ test('teste envia apenas pergunta e código, sem cookies ou redirecionamento', a
   assert.equal(answer, 'Pronto!')
   await assert.rejects(testAI({ server: 'https://bloom.test', code: 'x' }, async () => Response.json({ erro: 'Código incorreto' }, { status: 401 })), /Código incorreto/)
 })
+
+test('foto envia somente imagem reduzida, propaga diagnóstico e valida sugestões', async () => {
+  const { analyzePhoto } = await import('../src/intelligence.js')
+  const settings = { server: 'https://bloom.test', code: 'código teste' }
+  const photo = 'data:image/jpeg;base64,/9j/2Q=='
+  const suggestion = { nome: '', marca: 'Natura', categoria: '' }
+  assert.deepEqual(await analyzePhoto(settings, photo, async (url, options) => {
+    assert.equal(url, 'https://bloom.test/produto')
+    assert.deepEqual(JSON.parse(options.body), { foto: photo })
+    assert.equal(options.credentials, 'omit')
+    assert.equal(options.cache, 'no-store')
+    return Response.json({ produto: suggestion })
+  }), suggestion)
+  await assert.rejects(analyzePhoto({}, photo), /Configure/)
+  await assert.rejects(analyzePhoto(settings, 'https://photo.test'), /reduzida/)
+  await assert.rejects(analyzePhoto(settings, photo, async () => Response.json({ erro: 'Sem créditos [IA_CREDITOS]' }, { status: 429 })), /IA_CREDITOS/)
+  await assert.rejects(analyzePhoto(settings, photo, async () => Response.json({ produto: { ...suggestion, categoria: 'Outros' } })), /IA_PRODUTO_FORMATO/)
+})

@@ -87,3 +87,15 @@ O catch anterior também tratava falhas de leitura/JSON como erro de conexão; e
 `npm test` agora inclui Miniflare/workerd usando a mesma data de compatibilidade do Wrangler, com o fetch nativo do Worker e saída HTTP interceptada localmente. Não usa chaves reais nem chama a OpenAI. Um teste confirma sucesso e outro garante que redirects não chamam o destino. O workflow Verificar Worker IA executa esses testes a cada alteração no servidor; o workflow do GitHub Pages segue intacto.
 
 Referência: https://developers.cloudflare.com/changelog/post/2026-11-28-fetch-redirect-error/
+
+## Cadastro pela foto
+
+`POST /produto` recebe `{ "foto": "data:image/jpeg;base64,..." }` com a mesma origem e cabeçalho `X-Bloom-Codigo` de `/teste`. Aceita somente JPEG de até 180 KiB; limita o corpo a 250 KiB e recusa URLs externas. O navegador já redesenha a foto (máximo 960 pixels no lado maior), remove metadados e reduz o arquivo antes do envio.
+
+Retorna `produto` com `nome`, `marca` e `categoria` (Skincare, Maquiagem, Cabelo, Corpo, Perfume ou vazio). A extração usa imagem e JSON Schema estrito na Responses API; campos incertos devem ser vazios. O Worker valida a resposta e mantém os diagnósticos seguros. O usuário confere e edita antes de salvar, sem salvamento automático. A validade não é alterada.
+
+O Worker não persiste foto ou resposta, não registra os conteúdos, usa `Cache-Control: no-store` e solicita `store: false` à OpenAI. A foto é enviada à OpenAI somente por ação explícita; isso não constitui garantia de retenção zero pelo provedor, que segue as políticas da conta API. Nenhum upload é feito à API Files.
+
+Publicação: aguarde o build da branch main no Workers Builds (ou publique novamente no painel). Não há novos segredos, variáveis ou bindings. Confira uma foto nítida, uma com rótulo ilegível, edição dos campos sugeridos, troca/remoção durante a análise, ausência de configuração e continuidade de `/teste`.
+
+Documentação da integração: https://developers.openai.com/api/docs/guides/images-vision e https://developers.openai.com/api/docs/guides/structured-outputs.

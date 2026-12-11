@@ -1,3 +1,4 @@
+import { analyzePhoto, readAISettings } from './intelligence.js'
 import BloomDialog from './BloomDialog.jsx'
 import BrandInput from './BrandInput.jsx'
 import PhotoPicker from './PhotoPicker.jsx'
@@ -21,6 +22,13 @@ export default function Closet({ children }) {
   const [error, setError] = useState(initial.error)
   const [message, setMessage] = useState('')
   const addButton = useRef(null)
+  const [name, setName] = useState('')
+  const [brand, setBrand] = useState('')
+  const [aiBusy, setAIBusy] = useState(false)
+  const [aiError, setAIError] = useState('')
+  const [aiMessage, setAIMessage] = useState('')
+  const aiRequest = useRef(null)
+  useEffect(() => () => aiRequest.current?.abort(), [])
   const [category, setCategory] = useState('')
   const [photos, setPhotos] = useState({})
   const [photoReady, setPhotoReady] = useState(false)
@@ -52,7 +60,37 @@ export default function Closet({ children }) {
   }, [])
   const summary = expirySummary(products, today)
 
+  function resetAnalysis() {
+    aiRequest.current?.abort()
+    aiRequest.current = null
+    setAIBusy(false); setAIError(''); setAIMessage('')
+  }
+  async function fillWithAI() {
+    if (aiRequest.current || !draftPhoto || photoBusy || saving) return
+    setAIError(''); setAIMessage('')
+    let settings
+    try { settings = readAISettings(window.localStorage) } catch { setAIError('Configure o endereço e o código na tela Inteligência primeiro.'); return }
+    if (!settings.server || !settings.code) { setAIError('Configure o endereço e o código na tela Inteligência e clique em Testar primeiro.'); return }
+    if (!navigator.onLine) { setAIError('Conecte-se à internet para analisar a foto. O cadastro manual continua disponível.'); return }
+    const controller = new AbortController()
+    aiRequest.current = controller
+    setAIBusy(true)
+    const timer = setTimeout(() => controller.abort(), 30000)
+    try {
+      const product = await analyzePhoto(settings, draftPhoto, fetch, controller.signal)
+      if (aiRequest.current !== controller || controller.signal.aborted) return
+      setName(product.nome); setBrand(product.marca); setCategory(product.categoria)
+      setAIMessage('Confira as sugestões antes de salvar. Campos que a IA não identificou ficaram em branco.')
+    } catch (error) {
+      if (aiRequest.current === controller) setAIError(controller.signal.aborted ? 'A análise demorou demais. Tente novamente. [IA_TIMEOUT_CLIENTE]' : error instanceof TypeError ? 'Não foi possível acessar o servidor. Confira a conexão, o endereço e o domínio permitido. [IA_CONEXAO_CLIENTE]' : error.message)
+    } finally {
+      clearTimeout(timer)
+      if (aiRequest.current === controller) { aiRequest.current = null; setAIBusy(false) }
+    }
+  }
   function closeForm() {
+    resetAnalysis()
+    setName(''); setBrand('')
     setFormOpen(false)
     setCategory('')
     setDraftPhoto(null)
@@ -75,7 +113,7 @@ export default function Closet({ children }) {
 
   async function addProduct(event) {
     event.preventDefault()
-    if (photoBusy || saving) return
+    if (photoBusy || saving || aiBusy) return
     const fields = Object.fromEntries(new FormData(event.currentTarget))
     let product
     try { product = createProduct(fields) }
@@ -154,10 +192,11 @@ export default function Closet({ children }) {
     <p className="save-status" role="status">{message}</p>
     {isFormOpen && <form id="product-form" className="product-form" onSubmit={addProduct} aria-labelledby="form-title">
       <h3 id="form-title">Um novo favorito</h3>
+      <fieldset className="ai-product-fields" disabled={aiBusy || saving}>
       <label htmlFor="product-name">Nome do produto</label>
-      <ProductNameInput onSelect={item => setCategory(item.category)} />
+      <ProductNameInput value={name} onChange={setName} onSelect={item => setCategory(item.category)} />
       <label htmlFor="product-brand">Marca</label>
-      <BrandInput />
+      <BrandInput value={brand} onChange={setBrand} />
       <label htmlFor="product-category">Categoria</label>
       <select id="product-category" name="category" required value={category} onChange={event => setCategory(event.target.value)}>
         <option value="" disabled>Selecione uma categoria</option>
@@ -166,9 +205,16 @@ export default function Closet({ children }) {
       <label htmlFor="product-expiry">Validade <span className="optional-label">(opcional)</span></label>
       <input id="product-expiry" type="month" name="expiry" min="1000-01" max="9999-12" placeholder="AAAA-MM" aria-describedby="expiry-help" />
       <p id="expiry-help" className="field-help">Mês e ano. Consideramos o último dia do mês como vencimento.</p>
-      <PhotoPicker value={draftPhoto} onChange={setDraftPhoto} onBusy={setPhotoBusy} disabled={!photoReady || saving} />
+      </fieldset>
+      <PhotoPicker value={draftPhoto} onChange={photo => { resetAnalysis(); setDraftPhoto(photo) }} onBusy={setPhotoBusy} disabled={!photoReady || saving} />
+      {draftPhoto && <div className="photo-ai">
+        <button type="button" className="secondary-button" onClick={fillWithAI} disabled={aiBusy || photoBusy || saving} aria-busy={aiBusy}>{aiBusy ? 'Analisando…' : 'Preencher com IA'}</button>
+        <p className="field-help">Ao clicar, a foto reduzida será enviada ao servidor e à OpenAI para ler o rótulo. Confira nome, marca e categoria antes de salvar.</p>
+      </div>}
+      {aiError && <p className="form-error" role="alert">{aiError}</p>}
+      <p role="status">{aiBusy ? 'Lendo o rótulo…' : aiMessage}</p>
       <div className="form-actions">
-        <button className="primary-button" type="submit" disabled={photoBusy || saving}>Salvar produto</button>
+        <button className="primary-button" type="submit" disabled={photoBusy || saving || aiBusy}>Salvar produto</button>
         <button className="secondary-button" type="button" onClick={closeForm} disabled={saving}>Cancelar</button>
       </div>
     </form>}

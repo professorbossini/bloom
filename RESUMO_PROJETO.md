@@ -98,3 +98,13 @@ Relato: código incorreto retornava 401, correto retornava mensagem genérica de
 Erros agora informam códigos fixos, etapa, versão e HTTP da OpenAI quando disponível, sem valores secretos ou conteúdo bruto. Separados conexão, JSON, formato e erros de API; classificações para chave, acesso, modelo, créditos, limite e timeout. Adicionados testes de segurança/diagnóstico, testes Miniflare/workerd com saída interceptada (sem chaves reais) e workflow ia-check.yml. Produção Cloudflare ainda depende de redeploy; sem acesso à conta/segredos reais, teste real autenticado continua pendente.
 
 Validação desta correção: 37 testes aprovados, incluindo dois testes no runtime workerd; Wrangler deploy --dry-run aprovado. Nenhuma alteração no aplicativo, armazenamento local ou workflow de publicação do Pages.
+
+## Cadastro pela foto — 11/12/2026
+
+Usuário confirmou funcionamento da IA e autorizou envio direto à main. Incluído botão Preencher com IA no formulário quando há foto. Usa JPEG já reduzido pelo PhotoPicker (até 960 px/180 KiB), informa envio ao servidor/OpenAI e preenche nome, marca e categoria editáveis; campos incertos vazios, sem salvar automaticamente ou alterar validade. Ausência de configuração orienta à tela Inteligência; offline mantém cadastro manual. Campos ficam bloqueados durante análise, com cancelamento/invalidação ao fechar, trocar ou remover foto e timeout de 30 s.
+
+Worker mantém /teste e acrescenta POST /produto com mesma autenticação/CORS, limite de corpo, validação JPEG, resposta estruturada estrita e categorias permitidas. Não persiste foto/resposta nem registra conteúdo; store:false, no-store, sem Files API. A política de retenção da OpenAI continua sendo a da conta. Diagnósticos seguros preservados, versão ia-2026-12-11.2. Produtos antigos e armazenamento preservados; nenhum novo segredo necessário.
+
+Validação: 42 testes Node aprovados, incluindo integração da nova rota no runtime workerd, autenticação, limites, contrato multimodal, retorno vazio e erros. Build PWA e Wrangler dry-run aprovados. Teste com rótulo real na conta do usuário depende da publicação do Worker.
+
+Verificação adicional em DOM simulado aprovada: configuração ausente, redução da imagem, botão Analisando, bloqueio de salvamento durante análise, preenchimento editável, nenhum salvamento automático, resposta tardia ignorada após remoção da foto, erro detalhado e limpeza ao cancelar. A qualidade da leitura de rótulos reais ainda deve ser conferida pelo usuário.

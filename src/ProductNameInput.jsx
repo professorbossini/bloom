@@ -2,8 +2,7 @@ import { useRef, useState } from 'react'
 import { suggestProducts } from './catalog.js'
 import ProductIcon from './ProductIcon.jsx'
 
-export default function ProductNameInput({ onSelect }) {
-  const [value, setValue] = useState('')
+export default function ProductNameInput({ onSelect, value, onChange: setValue }) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
   const input = useRef(null)

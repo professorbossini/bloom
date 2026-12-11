@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react'
 import { suggestBrands } from './brands.js'
 
-export default function BrandInput() {
-  const [value, setValue] = useState('')
+export default function BrandInput({ value, onChange: setValue }) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
   const input = useRef(null)

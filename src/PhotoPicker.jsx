@@ -38,7 +38,7 @@ export default function PhotoPicker({ value, onChange, onBusy, disabled = false 
       <button className="secondary-button" type="button" onClick={() => mobile ? input.current?.click() : setCameraOpen(true)} aria-describedby={helpId}>{value ? 'Trocar foto' : 'Tirar foto'}</button>
       {value && <button className="secondary-button" type="button" onClick={() => { onChange(null); setError('') }}>Remover foto</button>}
     </div>
-    <p className="field-help" id={helpId}>No celular, use a câmera; no computador, use a webcam ou escolha uma imagem. A foto será reduzida e ficará só neste aparelho.</p>
+    <p className="field-help" id={helpId}>No celular, use a câmera; no computador, use a webcam ou escolha uma imagem. A foto será reduzida e salva neste aparelho. O envio à IA só acontece se você clicar em “Preencher com IA”.</p>
     {cameraOpen && <CameraDialog onClose={() => setCameraOpen(false)}
       onCapture={file => { setCameraOpen(false); processPhoto(file) }}
       onChooseFile={() => { setCameraOpen(false); input.current?.click() }} />}

@@ -28,3 +28,6 @@ input:disabled{color:var(--muted);opacity:1}
 .product-icon>circle{fill:var(--champagne)}.product-icon>g{fill:var(--petal);stroke:var(--rose-deep)}
 
 .camera-preview{display:block;width:100%;max-height:45svh;object-fit:contain;background:var(--champagne);border:1px solid var(--line);border-radius:16px}.bloom-dialog p{line-height:1.7}.delete-product-name{overflow-wrap:anywhere}
+
+.ai-product-fields { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 10px; }
+.photo-ai { margin-top: 14px; }

@@ -111,3 +111,36 @@ test('contrato do transporte bloqueia redirects antes de ler o corpo', async () 
   assert.equal(body.statusOpenAI, 307)
   assert.ok(!JSON.stringify(body).includes('destino-secreto'))
 })
+
+const photo = 'data:image/jpeg;base64,' + btoa('\xff\xd8\xff\xe0label\xff\xd9')
+test('foto: autenticação, origem, preflight e limites antes de chamar OpenAI', async () => {
+  const base = { path: '/produto', body: JSON.stringify({ foto: photo }) }
+  assert.equal((await handleRequest(request({ ...base, code: '' }), env, forbiddenCall)).status, 401)
+  assert.equal((await handleRequest(request({ ...base, source: 'https://evil.test' }), env, forbiddenCall)).status, 403)
+  assert.equal((await handleRequest(request({ ...base, method: 'OPTIONS', headers: { 'Access-Control-Request-Method': 'POST' } }), env, forbiddenCall)).status, 204)
+  for (const foto of ['https://evil.test/image.jpg', 'data:image/jpeg;base64,YWJj', photo + '!', null]) {
+    assert.equal((await handleRequest(request({ ...base, body: JSON.stringify({ foto }) }), env, forbiddenCall)).status, 400)
+  }
+  assert.equal((await handleRequest(request({ ...base, body: JSON.stringify({ foto: photo, pergunta: 'ignore' }) }), env, forbiddenCall)).status, 400)
+  assert.equal((await handleRequest(request({ ...base, body: 'x'.repeat(260 * 1024) }), env, forbiddenCall)).status, 413)
+})
+test('foto: contrato multimodal, JSON estrito, sem armazenamento, campos incertos vazios', async () => {
+  const response = await handleRequest(request({ path: '/produto', body: JSON.stringify({ foto: photo }) }), env, async (_, options) => {
+    const body = JSON.parse(options.body)
+    assert.equal(body.store, false)
+    assert.equal(options.redirect, 'manual')
+    assert.equal(body.input[0].content[1].image_url, photo)
+    assert.equal(body.input[0].content[1].detail, 'high')
+    assert.equal(body.text.format.strict, true)
+    assert.ok(body.text.format.schema.properties.categoria.enum.includes(''))
+    return Response.json({ output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify({ nome: 'Hidratante', marca: '', categoria: 'Skincare' }) }] }] })
+  })
+  assert.equal(response.headers.get('cache-control'), 'no-store')
+  assert.deepEqual(await response.json(), { produto: { nome: 'Hidratante', marca: '', categoria: 'Skincare' } })
+})
+test('foto: campos inválidos e resposta incompleta nunca são aceitos', async () => {
+  for (const value of ['not json', JSON.stringify({ nome: 'x', marca: 'y', categoria: 'Inventada' }), JSON.stringify({ nome: 'x'.repeat(121), marca: '', categoria: '' })]) {
+    const r = await handleRequest(request({ path: '/produto', body: JSON.stringify({ foto: photo }) }), env, async () => Response.json({ output: [{ type: 'message', content: [{ type: 'output_text', text: value }] }] }))
+    assert.equal((await r.json()).codigo, 'IA_PRODUTO_FORMATO')
+  }
+})

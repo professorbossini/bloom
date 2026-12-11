@@ -41,3 +41,23 @@ test('workerd: redirecionamento não encaminha segredo nem chama destino', async
     assert.equal(calls, 1)
   } finally { await mf.dispose() }
 })
+
+test('workerd: rota de foto integra imagem e retorno estruturado no transporte nativo', async () => {
+  const photo = 'data:image/jpeg;base64,' + btoa('\xff\xd8\xff\xe0label\xff\xd9')
+  const product = { nome: '', marca: '', categoria: '' }
+  const mf = new Miniflare(convertV4MiniflareOptions({
+    modules: true, scriptPath: new URL('../src/index.js', import.meta.url).pathname,
+    compatibilityDate: config.compatibility_date, bindings: env,
+    outboundService: async request => {
+      const body = await request.json()
+      assert.equal(body.input[0].content[1].image_url, photo)
+      assert.equal(body.store, false)
+      return Response.json({ output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(product) }] }] })
+    },
+  }))
+  try {
+    const response = await mf.dispatchFetch('https://worker.test/produto', { ...input, body: JSON.stringify({ foto: photo }) })
+    assert.equal(response.status, 200, await response.clone().text())
+    assert.deepEqual(await response.json(), { produto: product })
+  } finally { await mf.dispose() }
+})
