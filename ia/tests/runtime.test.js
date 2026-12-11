@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare'
 
+const runtimeModules = ['index.js', 'skin-contract.js', 'skin-routine.js'].map(name => ({ type: 'ESModule', path: new URL(`../src/${name}`, import.meta.url).pathname }))
 const config = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'))
 const env = { OPENAI_API_KEY: 'fake-runtime-key', BLOOM_CODIGO: 'fake-runtime-code', OPENAI_MODEL: 'gpt-5.4-mini' }
 const input = { method: 'POST', headers: { Origin: 'https://professorbossini.dev', 'Content-Type': 'application/json', 'X-Bloom-Codigo': env.BLOOM_CODIGO }, body: JSON.stringify({ pergunta: 'Olá!' }) }
@@ -10,7 +11,7 @@ const input = { method: 'POST', headers: { Origin: 'https://professorbossini.dev
 test('workerd: fetch real do Worker usa opções aceitas, sem chamar OpenAI real', async () => {
   let calls = 0
   const mf = new Miniflare(convertV4MiniflareOptions({
-    modules: true, scriptPath: new URL('../src/index.js', import.meta.url).pathname,
+    modules: runtimeModules,
     compatibilityDate: config.compatibility_date, bindings: env,
     outboundService: async request => {
       calls++
@@ -30,7 +31,7 @@ test('workerd: fetch real do Worker usa opções aceitas, sem chamar OpenAI real
 test('workerd: redirecionamento não encaminha segredo nem chama destino', async () => {
   let calls = 0
   const mf = new Miniflare(convertV4MiniflareOptions({
-    modules: true, scriptPath: new URL('../src/index.js', import.meta.url).pathname,
+    modules: runtimeModules,
     compatibilityDate: config.compatibility_date, bindings: env,
     outboundService: async () => { calls++; return new Response(null, { status: 302, headers: { Location: 'https://unexpected.test/' } }) },
   }))
@@ -46,7 +47,7 @@ test('workerd: rota de foto integra imagem e retorno estruturado no transporte n
   const photo = 'data:image/jpeg;base64,' + btoa('\xff\xd8\xff\xe0label\xff\xd9')
   const product = { nome: '', marca: '', categoria: '' }
   const mf = new Miniflare(convertV4MiniflareOptions({
-    modules: true, scriptPath: new URL('../src/index.js', import.meta.url).pathname,
+    modules: runtimeModules,
     compatibilityDate: config.compatibility_date, bindings: env,
     outboundService: async request => {
       const body = await request.json()
@@ -59,5 +60,24 @@ test('workerd: rota de foto integra imagem e retorno estruturado no transporte n
     const response = await mf.dispatchFetch('https://worker.test/produto', { ...input, body: JSON.stringify({ foto: photo }) })
     assert.equal(response.status, 200, await response.clone().text())
     assert.deepEqual(await response.json(), { produto: product })
+  } finally { await mf.dispose() }
+})
+
+test('workerd: rotina com módulos, data brasileira e retorno estruturado', async () => {
+  const data = { perfil: { tipo: 'normal', preocupacoes: '' }, produtos: [] }
+  const routine = { manha: [], noite: [], alertas: ['Sem produtos identificáveis.'], faltando: ['Limpeza suave', 'Hidratação', 'Proteção solar'] }
+  const mf = new Miniflare(convertV4MiniflareOptions({
+    modules: runtimeModules, compatibilityDate: config.compatibility_date, bindings: env,
+    outboundService: async request => {
+      const body = await request.json()
+      assert.match(JSON.parse(body.input).mesAtual, /^\d{4}-\d{2}$/)
+      assert.equal(body.text.format.name, 'rotina_skin_lab')
+      return Response.json({ output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(routine) }] }] })
+    },
+  }))
+  try {
+    const response = await mf.dispatchFetch('https://worker.test/rotina', { ...input, body: JSON.stringify(data) })
+    assert.equal(response.status, 200, await response.clone().text())
+    assert.deepEqual(await response.json(), { rotina: routine })
   } finally { await mf.dispose() }
 })

@@ -99,3 +99,15 @@ O Worker não persiste foto ou resposta, não registra os conteúdos, usa `Cache
 Publicação: aguarde o build da branch main no Workers Builds (ou publique novamente no painel). Não há novos segredos, variáveis ou bindings. Confira uma foto nítida, uma com rótulo ilegível, edição dos campos sugeridos, troca/remoção durante a análise, ausência de configuração e continuidade de `/teste`.
 
 Documentação da integração: https://developers.openai.com/api/docs/guides/images-vision e https://developers.openai.com/api/docs/guides/structured-outputs.
+
+## Skin Lab
+
+`POST /rotina` recebe `perfil` (`tipo`: seca, oleosa, mista, normal ou sensível; `preocupacoes`: texto até 600 caracteres) e `produtos` (até 200 objetos contendo somente id, name, brand, category e expiry). Validade é mês/ano ISO ou string vazia. IDs servem apenas para vincular os passos aos itens cadastrados. Fotos e campos extras são recusados. Corpo limitado a 128 KiB; mesma autenticação e CORS das demais rotas.
+
+Resposta `rotina` contém manha/noite (listas ordenadas de produtoId e funcao), alertas e faltando (tipos genéricos, sem marcas para comprar). Produtos vencidos ou fora de Skincare não são elegíveis; IDs inexistentes/repetidos e campos inválidos causam erro seguro. A validade é considerada até o fim do mês, no calendário de São Paulo. O modelo recebe instruções para não diagnosticar, prescrever ou inferir fórmulas pela marca; a compatibilidade completa não pode ser avaliada sem ingredientes. A interface sempre mostra o aviso de orientação geral, calcula vencidos independentemente da IA e avisa quando a rotina salva está desatualizada.
+
+Perfil: `bloom.skin.profile.v1`. Rotina, data e contexto da geração: `bloom.skin.routine.v1`. Ambos ficam somente no armazenamento do navegador; envio ao Worker/OpenAI ocorre ao pedir uma rotina. A leitura da rotina salva funciona offline. Produtos removidos/vencidos são ocultados dos passos antigos; mudanças no perfil, armário ou mês pedem nova análise. Falhas/cancelamentos não substituem a rotina anterior. Timeout: 45 s no Worker e 55 s no cliente. Sem persistência no Worker, sem log dos conteúdos, store:false na OpenAI; permanecem as políticas de retenção da conta API.
+
+Publicação: aguarde o build da main no Cloudflare Workers Builds. Sem novos segredos, bindings ou mudanças de modelo. Teste perfil, rotina com produtos Skincare, aviso de vencidos, armário vazio, reabertura offline, alteração do armário e continuidade de /teste e /produto. A nova suíte também roda no runtime workerd com saída interceptada.
+
+Referências para os limites da orientação: American Academy of Dermatology, ordem de aplicação (https://www.aad.org/public/everyday-care/skin-care-basics/care/apply-skin-care-certain-order) e irritação/teste de produtos (https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products). Não se trata de validação clínica da saída do modelo.

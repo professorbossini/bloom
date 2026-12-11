@@ -1,3 +1,4 @@
+import SkinLab from './SkinLab.jsx'
 import Intelligence from './Intelligence.jsx'
 import { useEffect, useState } from 'react'
 import Closet from './Closet.jsx'
@@ -45,6 +46,7 @@ export default function App() {
       <nav className="app-navigation" aria-label="Navegação principal">
         <button type="button" aria-current={screen === 'closet' ? 'page' : undefined} onClick={() => setScreen('closet')}>Meu armário</button>
         <button type="button" aria-current={screen === 'ai' ? 'page' : undefined} onClick={() => setScreen('ai')}>Inteligência</button>
+        <button type="button" aria-current={screen === 'skin' ? 'page' : undefined} onClick={() => setScreen('skin')}>Skin Lab</button>
       </nav>
       <main>
         <section className="welcome" aria-labelledby="title">
@@ -77,6 +79,7 @@ export default function App() {
         </Closet>
         </div>
         {screen === 'ai' && <Intelligence />}
+        {screen === 'skin' && <SkinLab />}
         {!installed && <aside className="install-card" aria-label="Instalação do aplicativo">
           <div><h2>Seu Bloom, sempre por perto</h2><p>Tenha este cantinho na sua tela inicial.</p></div>
           {installPrompt ? <button onClick={install}>Instalar Bloom <span aria-hidden="true">↗</span></button> : <details><summary>Como instalar</summary><p>No iPhone ou iPad, abra no Safari, toque em Compartilhar e em “Adicionar à Tela de Início”. No Android ou computador, procure “Instalar aplicativo” ou “Adicionar à tela inicial” no menu do navegador.</p></details>}
