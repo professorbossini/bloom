@@ -63,3 +63,51 @@ test('erros da OpenAI não revelam mensagens internas ou segredos', async () => 
   assert.equal((await handleRequest(request(), env, async () => { throw new Error(env.OPENAI_API_KEY) })).status, 502)
   assert.equal((await handleRequest(request(), env, async () => Response.json({ output: [] }))).status, 502)
 })
+
+test('diagnósticos distinguem HTTP, créditos, modelo e conteúdo inválido sem ecoar segredos', async () => {
+  const sensitive = `${env.OPENAI_API_KEY} ${env.BLOOM_CODIGO} PERGUNTA_PRIVADA https://segredo.test`
+  const cases = [
+    [401, null, 'IA_CHAVE_RECUSADA'], [403, null, 'IA_ACESSO_NEGADO'],
+    [404, 'model_not_found', 'IA_MODELO'], [429, 'insufficient_quota', 'IA_CREDITOS'],
+    [429, null, 'IA_LIMITE'], [400, null, 'IA_REQUISICAO'], [500, null, 'IA_HTTP'],
+  ]
+  for (const [status, code, expected] of cases) {
+    const response = await handleRequest(request(), env, async () => Response.json({ error: { code, message: sensitive } }, { status }))
+    const body = await response.json()
+    assert.equal(body.codigo, expected)
+    assert.equal(body.statusOpenAI, status)
+    assert.match(body.erro, new RegExp(expected))
+    for (const secret of [env.OPENAI_API_KEY, env.BLOOM_CODIGO, 'PERGUNTA_PRIVADA', 'segredo.test']) assert.ok(!JSON.stringify(body).includes(secret))
+  }
+  const invalid = await handleRequest(request(), env, async () => new Response(sensitive, { status: 200 }))
+  assert.equal((await invalid.json()).codigo, 'IA_JSON')
+  const malformed = await handleRequest(request(), env, async () => Response.json({ output: sensitive }))
+  assert.equal((await malformed.json()).codigo, 'IA_FORMATO')
+  const incomplete = await handleRequest(request(), env, async () => Response.json({ status: 'incomplete', output: [] }))
+  assert.equal((await incomplete.json()).codigo, 'IA_INCOMPLETA')
+})
+
+test('exceções de runtime e rede viram mensagens controladas sem texto bruto', async () => {
+  for (const [message, expected] of [
+    ['Invalid redirect value', 'IA_RUNTIME_REDIRECT'], ['Illegal invocation', 'IA_RUNTIME_FETCH'],
+    ['Invalid character in header', 'IA_CABECALHO'], ['Connection failed', 'IA_REDE'],
+  ]) {
+    const response = await handleRequest(request(), env, async () => { throw new TypeError(`${message}: ${env.OPENAI_API_KEY} ${env.BLOOM_CODIGO}`) })
+    const body = await response.json()
+    assert.equal(body.codigo, expected)
+    assert.equal(body.etapa, 'conexao')
+    assert.ok(!JSON.stringify(body).includes(env.OPENAI_API_KEY))
+    assert.ok(!JSON.stringify(body).includes(env.BLOOM_CODIGO))
+  }
+})
+
+test('contrato do transporte bloqueia redirects antes de ler o corpo', async () => {
+  const response = await handleRequest(request(), env, async (url, options) => {
+    assert.equal(options.redirect, 'manual')
+    return new Response('Não ler', { status: 307, headers: { Location: 'https://destino-secreto.test' } })
+  })
+  const body = await response.json()
+  assert.equal(body.codigo, 'IA_REDIRECT')
+  assert.equal(body.statusOpenAI, 307)
+  assert.ok(!JSON.stringify(body).includes('destino-secreto'))
+})

@@ -75,3 +75,15 @@ npm run check
 - https://developers.cloudflare.com/workers/configuration/secrets/
 - https://developers.openai.com/api/docs/models/gpt-5.4-mini
 - https://developers.openai.com/api/reference/resources/responses/methods/create
+
+## Diagnóstico do runtime (correção de 11/12/2026)
+
+O antigo `redirect: "error"` era recusado pelo workerd na data de compatibilidade 2026-12-08 sem a flag fetch_redirect_error. O erro foi reproduzido localmente antes de qualquer chamada externa. Agora usamos `redirect: "manual"` e recusamos explicitamente respostas 3xx, sem seguir Location ou encaminhar credenciais. A função nativa fetch também é chamada por um wrapper para preservar seu contexto.
+
+As mensagens trazem um código estável, etapa, versão e, se disponível, status HTTP da OpenAI. Exemplos: IA_CHAVE_RECUSADA, IA_CREDITOS, IA_MODELO, IA_REQUISICAO, IA_REDE, IA_JSON, IA_TIMEOUT e IA_REDIRECT. Copie a mensagem exibida no Bloom para diagnóstico. Ela não contém a chave, o código de acesso, a pergunta, headers, Location, stack trace ou mensagens livres do provedor.
+
+O catch anterior também tratava falhas de leitura/JSON como erro de conexão; essas etapas agora são separadas. As origens permitidas, o código obrigatório e o modelo permanecem iguais. Não é necessário recriar os segredos: aguarde o deploy automático da Cloudflare ou execute Retry build/Deploy no painel.
+
+`npm test` agora inclui Miniflare/workerd usando a mesma data de compatibilidade do Wrangler, com o fetch nativo do Worker e saída HTTP interceptada localmente. Não usa chaves reais nem chama a OpenAI. Um teste confirma sucesso e outro garante que redirects não chamam o destino. O workflow Verificar Worker IA executa esses testes a cada alteração no servidor; o workflow do GitHub Pages segue intacto.
+
+Referência: https://developers.cloudflare.com/changelog/post/2026-11-28-fetch-redirect-error/

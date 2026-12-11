@@ -90,3 +90,11 @@ Autorizado envio direto à main. Substituído window.confirm por BloomDialog com
 Desktop: CameraDialog solicita getUserMedia somente ao abrir por ação do usuário, apenas vídeo; prévia ao vivo, Capturar e Escolher arquivo. Falta de suporte/câmera, permissão negada ou câmera ocupada exibem aviso e mantêm seleção de arquivo. Captura entra no fluxo existente de compressão e prévia; foto só persiste ao salvar. Câmera encerrada ao cancelar, capturar, escolher arquivo, desmontar e ao receber permissão tardia após fechamento. Celulares/iPad mantêm capture=environment.
 
 Validação: build PWA e 32 testes Node aprovados. DOM simulado confirmou os três cancelamentos sem exclusão, confirmação efetiva, captura com vídeo simulado, encerramento de trilhas, fallback por permissão negada e limpeza de permissão tardia. Teste físico da webcam permanece pendente. Armazenamento e demais funções preservados.
+
+## Correção da conexão OpenAI — 11/12/2026
+
+Relato: código incorreto retornava 401, correto retornava mensagem genérica de conexão. Reproduzida a incompatibilidade no workerd local: redirect:error lança TypeError com compatibility_date 2026-12-08 sem fetch_redirect_error. Testes anteriores usavam transporte mock e não validavam essa opção nativa. Corrigido para manual + bloqueio explícito de 3xx, preservando proteção da chave, e wrapper para fetch global.
+
+Erros agora informam códigos fixos, etapa, versão e HTTP da OpenAI quando disponível, sem valores secretos ou conteúdo bruto. Separados conexão, JSON, formato e erros de API; classificações para chave, acesso, modelo, créditos, limite e timeout. Adicionados testes de segurança/diagnóstico, testes Miniflare/workerd com saída interceptada (sem chaves reais) e workflow ia-check.yml. Produção Cloudflare ainda depende de redeploy; sem acesso à conta/segredos reais, teste real autenticado continua pendente.
+
+Validação desta correção: 37 testes aprovados, incluindo dois testes no runtime workerd; Wrangler deploy --dry-run aprovado. Nenhuma alteração no aplicativo, armazenamento local ou workflow de publicação do Pages.
